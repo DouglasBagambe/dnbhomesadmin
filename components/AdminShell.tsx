@@ -68,7 +68,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
           ))}
       </nav>
       <div className="sidebar-bottom">
-        <span className="subtle">dnb · Operations</span>
+        <span className="subtle">Homes · Operations</span>
         <button className="signout" disabled={busy} onClick={logout}>
           <LogOut size={17} />
           {busy ? "Signing out…" : "Sign out"}

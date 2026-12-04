@@ -7,8 +7,8 @@ export const metadata: Metadata = {
   description:
     "Secure operations console for Homes listings and viewing requests.",
   icons: {
-    icon: "/favicon.png",
-    apple: "/favicon.png",
+    icon: [{ url: "/brand/homes-favicon-light.svg?v=2", type: "image/svg+xml", media: "(prefers-color-scheme: light)" }, { url: "/brand/homes-favicon-dark.svg?v=2", type: "image/svg+xml", media: "(prefers-color-scheme: dark)" }],
+    apple: "/brand/homes-apple-touch-180.png?v=2",
   },
 };
 

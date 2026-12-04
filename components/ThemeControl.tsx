@@ -50,12 +50,11 @@ export function ThemeControl() {
 export function Brand() {
   return (
     <div className="brand">
-      <span className="brand-mark" aria-hidden="true">
-        <Image className="mark-on-light" src="/brand/logo-light.svg" width={499} height={499} alt="" />
-        <Image className="mark-on-dark" src="/brand/logo-dark.svg" width={499} height={499} alt="" />
+      <span className="brand-lockup">
+        <Image className="mark-on-light" src="/brand/homes-by-db-horizontal-pine.svg" width={385} height={112} alt="Homes by db" />
+        <Image className="mark-on-dark" src="/brand/homes-by-db-horizontal-cream.svg" width={385} height={112} alt="Homes by db" />
       </span>
       <div>
-        <strong>HOMES</strong>
         <span>Operations</span>
       </div>
     </div>

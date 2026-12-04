@@ -203,23 +203,28 @@ button svg {
   color: var(--ink);
   padding: 0 8px 28px;
 }
-.brand-mark {
-  width: 44px;
+.brand-lockup {
+  width: 151px;
   height: 44px;
   flex: 0 0 auto;
 }
-.brand-mark img {
+.admin-sidebar .brand {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+.brand-lockup img {
   width: 100%;
   height: 100%;
   object-fit: contain;
 }
-.brand-mark .mark-on-dark {
+.brand-lockup .mark-on-dark {
   display: none;
 }
-:root[data-theme="dark"] .brand-mark .mark-on-light {
+:root[data-theme="dark"] .brand-lockup .mark-on-light {
   display: none;
 }
-:root[data-theme="dark"] .brand-mark .mark-on-dark {
+:root[data-theme="dark"] .brand-lockup .mark-on-dark {
   display: block;
 }
 .brand strong {
@@ -227,7 +232,7 @@ button svg {
   font-size: 16px;
   letter-spacing: 2px;
 }
-.brand span:not(.brand-mark) {
+.brand span:not(.brand-lockup) {
   display: block;
   font-size: 12px;
   color: var(--muted);
@@ -1465,17 +1470,13 @@ button.danger {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
 }
 
-/* Shared DNB mark: quiet 3.2-second draw/hold/fade, with a still reduced-motion state. */
 .brand-loading { display:flex; align-items:center; justify-content:center; min-height:144px; color:var(--ink); }
-.brand-loading svg { display:block; width:60px; height:52px; overflow:visible; }
+.brand-motion { position:relative; display:block; width:60px; height:52px; overflow:hidden; }
+.brand-motion picture { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:84px; height:84px; }
+.brand-motion img { display:block; width:100%; height:100%; object-fit:contain; }
+.brand-motion .motion-on-dark { display:none; }
+:root[data-theme="dark"] .brand-motion .motion-on-light { display:none; }
+:root[data-theme="dark"] .brand-motion .motion-on-dark { display:block; }
 .brand-loading-inline { display:inline-flex; min-height:0; vertical-align:middle; }
-.brand-loading-inline svg { width:24px; height:24px; }
-.brand-loading-cycle { animation:dnb-loading-cycle 3.2s ease-in-out infinite; }
-.brand-loading-draw { stroke-dasharray:1 2; animation:dnb-loading-draw 3.2s cubic-bezier(.45,0,.3,1) infinite; }
-.brand-loading-crossings { animation:dnb-loading-crossings 3.2s ease-in-out infinite; }
-@keyframes dnb-loading-draw { 0%,8% { stroke-dashoffset:1.02; } 52%,100% { stroke-dashoffset:0; } }
-@keyframes dnb-loading-crossings { 0%,42% { opacity:0; } 54%,100% { opacity:1; } }
-@keyframes dnb-loading-cycle { 0% { opacity:0; } 10%,76% { opacity:1; } 95%,100% { opacity:0; } }
-@media (prefers-reduced-motion:reduce) {
-  .brand-loading-cycle,.brand-loading-draw,.brand-loading-crossings { animation:none; opacity:1; stroke-dashoffset:0; }
-}
+.brand-loading-inline .brand-motion { width:24px; height:24px; }
+.brand-loading-inline .brand-motion picture { width:34px; height:34px; }

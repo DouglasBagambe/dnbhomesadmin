@@ -70,7 +70,7 @@ export default function LoginPage() {
         <button className="primary" disabled={loading}>
           {loading ? "Signing in…" : "Sign in"}
         </button>
-        <p className="login-note">Homes operations · dnb</p>
+        <p className="login-note">Homes operations</p>
       </form>
     </main>
   );
