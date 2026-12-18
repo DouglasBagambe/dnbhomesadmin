@@ -1,4 +1,5 @@
 import { mediaUploadUrl } from "../../../../lib/upload-url.mjs";
+import { resolveApiBase } from "../../../../lib/api-base.mjs";
 import { sameOrigin } from "../../../../lib/environment.mjs";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
@@ -92,7 +93,7 @@ async function proxyInternal(request: Request, context: Context) {
   let responseBody = backendResponse.body;
   if (uploadTicket && backendResponse.ok) {
     const result = await backendResponse.json();
-    result.data.uploadUrl = mediaUploadUrl(process.env.API_BASE_URL!);
+    result.data.uploadUrl = mediaUploadUrl(resolveApiBase(process.env.API_BASE_URL!));
     responseBody = new Response(JSON.stringify(result)).body;
   }
   const response = new NextResponse(responseBody, {
