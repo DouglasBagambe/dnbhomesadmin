@@ -41,6 +41,7 @@ export type Property = {
   agent?: Agent;
   agency?: Agency;
   featured: boolean;
+  expiresAt?: string | null;
   verificationStatus: string;
   status: "draft" | "pending_review" | "published" | "archived";
   availabilityStatus?:

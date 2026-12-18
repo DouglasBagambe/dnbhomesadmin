@@ -42,6 +42,7 @@ type Form = {
   status: string;
   availabilityStatus: string;
   featured: boolean;
+  expiresAt: string;
   media: Media[];
 };
 const blank: Form = {
@@ -71,6 +72,7 @@ const blank: Form = {
   status: "draft",
   availabilityStatus: "available",
   featured: false,
+  expiresAt: "",
   media: [],
 };
 const field = (value?: number) => (value === undefined ? "" : String(value));
@@ -154,6 +156,7 @@ export function PropertyEditor({ id }: { id?: string }) {
             status: data.status,
             availabilityStatus: data.availabilityStatus ?? "",
             featured: data.featured,
+            expiresAt: data.expiresAt ? String(data.expiresAt).slice(0, 10) : "",
             media: data.media || [],
           };
           setForm(next);
@@ -283,6 +286,7 @@ export function PropertyEditor({ id }: { id?: string }) {
         ? {
             verificationStatus: form.verificationStatus,
             featured: form.featured,
+            expiresAt: form.expiresAt ? new Date(`${form.expiresAt}T21:00:00.000Z`).toISOString() : null,
             ...(form.availabilityStatus
               ? { availabilityStatus: form.availabilityStatus }
               : {}),
@@ -734,6 +738,17 @@ export function PropertyEditor({ id }: { id?: string }) {
                       </option>
                     ))}
                   </select>
+                </label>
+                <label>
+                  Auto-archive on
+                  <input
+                    type="date"
+                    aria-label="Auto-archive on"
+                    value={form.expiresAt}
+                    disabled={!canPublish}
+                    onChange={(e) => set("expiresAt", e.target.value)}
+                  />
+                  <span className="muted">Optional. The listing is hidden automatically after this date.</span>
                 </label>
                 {savedAvailability.status === form.availabilityStatus &&
                   savedAvailability.until && (

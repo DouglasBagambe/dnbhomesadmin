@@ -52,6 +52,9 @@ export function PropertiesTable() {
   const admin = useSession(),
     { notify } = useFeedback();
   const canManage = admin?.role !== "editor";
+  const isOwner = admin?.role === "super_admin";
+  const [typed, setTyped] = useState(""),
+    [showcaseConfirm, setShowcaseConfirm] = useState(false);
   const [filters, setFilters] = useState(defaults),
     [selected, setSelected] = useState<string[]>([]),
     [action, setAction] = useState(""),
@@ -266,9 +269,13 @@ export function PropertiesTable() {
               "unverify",
               "feature",
               "unfeature",
+              "expire7",
+              "expire30",
+              "noexpiry",
+              ...(isOwner ? ["delete"] : []),
             ].map((v) => (
               <option key={v} value={v}>
-                {v === "restore" ? "Restore to draft" : label(v)}
+                {bulkLabel(v)}
               </option>
             ))}
           </select>
@@ -278,6 +285,15 @@ export function PropertiesTable() {
           >
             Apply to selected
           </button>
+          {isOwner && (
+            <button
+              type="button"
+              className="danger"
+              onClick={() => { setTyped(""); setShowcaseConfirm(true); }}
+            >
+              Remove all showcase listings
+            </button>
+          )}
         </div>
       )}
       {operationError && <State tone="error">{operationError}</State>}
@@ -428,12 +444,14 @@ export function PropertiesTable() {
       )}
       {confirm && (
         <ConfirmDialog
-          title={`${label(action)} ${selected.length} properties?`}
-          action="Confirm bulk action"
-          destructive={["archive", "restore", "unverify"].includes(action)}
-          onClose={() => setConfirm(false)}
+          title={`${bulkLabel(action)}: ${selected.length} properties?`}
+          action={action === "delete" ? "Delete permanently" : "Confirm bulk action"}
+          destructive={["archive", "restore", "unverify", "delete"].includes(action)}
+          onClose={() => { setConfirm(false); setTyped(""); }}
           onConfirm={async () => {
             setOperationError("");
+            if (action === "delete" && typed !== "DELETE")
+              throw new Error("Type DELETE to confirm permanent deletion.");
             try {
               const { data } = await api<{
                 data: {
@@ -443,9 +461,9 @@ export function PropertiesTable() {
                 };
               }>("/properties/bulk", {
                 method: "POST",
-                body: JSON.stringify({ ids: selected, action }),
+                body: JSON.stringify({ ids: selected, action, confirmation: typed }),
               });
-              notify(`${data.succeeded} properties updated.`);
+              notify(`${data.succeeded} properties ${action === "delete" ? "deleted" : "updated"}.`);
               setSelected(
                 data.results.filter((r) => !r.success).map((r) => r.id),
               );
@@ -462,13 +480,65 @@ export function PropertiesTable() {
             }
           }}
         >
+          {action === "delete" ? (
+            <>
+              <p>
+                This permanently removes the {selected.length} selected listings
+                and their media. Viewing records keep a title snapshot. This
+                cannot be undone.
+              </p>
+              <label>
+                Type DELETE to confirm
+                <input value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" />
+              </label>
+            </>
+          ) : (
+            <p>
+              This changes only the {selected.length} selected listings.
+              {action.startsWith("expire") ? " Expired listings are archived automatically within the hour." : ""}{" "}
+              Each successful change is recorded in the audit history.
+            </p>
+          )}
+        </ConfirmDialog>
+      )}
+      {showcaseConfirm && (
+        <ConfirmDialog
+          title="Remove all showcase listings?"
+          action="Remove showcase listings"
+          destructive
+          onClose={() => setShowcaseConfirm(false)}
+          onConfirm={async () => {
+            if (typed !== "DELETE") throw new Error("Type DELETE to confirm.");
+            const { data } = await api<{ data: { removed: number } }>("/showcase/remove", {
+              method: "POST",
+              body: JSON.stringify({ confirmation: "DELETE" }),
+            });
+            notify(`${data.removed} showcase listings removed.`);
+            setTyped("");
+            reload();
+          }}
+        >
           <p>
-            This changes only the {selected.length} selected listings. Permanent
-            bulk deletion is never available. Each successful change is recorded
-            in the audit history.
+            Deletes every sample listing added for testing (marked showcase).
+            Your real listings are not touched.
           </p>
+          <label>
+            Type DELETE to confirm
+            <input value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" />
+          </label>
         </ConfirmDialog>
       )}
     </>
   );
+}
+
+const bulkLabels: Record<string, string> = {
+  restore: "Restore to draft",
+  expire7: "Auto-archive in 7 days",
+  expire30: "Auto-archive in 30 days",
+  noexpiry: "Remove auto-archive",
+  delete: "Delete permanently",
+};
+function bulkLabel(value: string) {
+  return bulkLabels[value] ?? label(value);
 }
